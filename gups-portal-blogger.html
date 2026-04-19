@@ -1,0 +1,180 @@
+                       </div>
+                        <div class="gups-card-field">
+                            <span class="gups-card-field-label">الوحدة التنظيمية</span>
+                            <div class="gups-card-field-value" id="val-u"></div>
+                        </div>
+                        <div class="gups-card-field">
+                            <span class="gups-card-field-label">المهمة الرسمية</span>
+                            <div class="gups-card-field-value" id="val-t"></div>
+                        </div>
+                        <div class="gups-card-field">
+                            <span class="gups-card-field-label">رقم الجوال</span>
+                            <div class="gups-card-field-value" id="val-p"></div>
+                        </div>
+                        <div class="gups-card-field">
+                            <span class="gups-card-field-label">تاريخ الإصدار</span>
+                            <div class="gups-card-field-value">2025 / 2026</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="gups-card-footer">GENERAL UNION OF PALESTINE STUDENTS &bull; ALGERIA BRANCH</div>
+                <div class="gups-card-legal">
+                    تعتبر هذه البطاقة وثيقة رسمية صادرة عن الاتحاد العام لطلبة فلسطين - فرع الجزائر، ويحظر تزويرها أو استخدامها من غير صاحبها تحت طائلة المسؤولية القانونية.
+                </div>
+            </div>
+            <div class="gups-action-buttons">
+                <button class="gups-download-btn" onclick="gupsDownloadCard()">⬇ تحميل البطاقة</button>
+            </div>
+            <div class="gups-action-buttons" style="margin-top:7px;">
+                <button class="gups-wallet-btn apple"> Apple Wallet</button>
+                <button class="gups-wallet-btn google">Google Wallet</button>
+            </div>
+        </div>
+
+        <!-- الوثائق الرسمية -->
+        <div class="gups-document-container" id="gupsDocumentContainer">
+            <div class="gups-official-doc" id="captureDoc">
+                <div class="gups-doc-header">
+                    <div class="gups-doc-header-text">الاتحاد العام لطلبة فلسطين<br>فرع الجزائر</div>
+                    <img src="https://i.postimg.cc/yNvhMFfS/472867560-562281126673692-7338719477039439564-n.jpg" alt="Logo" crossorigin="anonymous">
+                </div>
+                <div class="gups-doc-title" id="docTitle"></div>
+                <div class="gups-doc-body" id="docBody"></div>
+                <div class="gups-doc-footer">
+                    <div class="gups-doc-date">صدرت الكترونياً بتاريخ: <span id="docDate"></span></div>
+                    <div class="gups-doc-signature">
+                        <div class="gups-signature-title">رئيس فرع الجزائر</div>
+                        <div class="gups-signature-name">د. عهد خوالدة</div>
+                        <div class="gups-signature-stamp">ختم رقمي معتمد</div>
+                    </div>
+                </div>
+                <img src="https://i.postimg.cc/yNvhMFfS/472867560-562281126673692-7338719477039439564-n.jpg" alt="" class="gups-doc-watermark" crossorigin="anonymous">
+            </div>
+            <div class="gups-action-buttons">
+                <button class="gups-download-doc-btn" onclick="gupsDownloadDoc()">⬇ تحميل الوثيقة</button>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+(function() {
+    var gupsData = [];
+    var gupsStudent = null;
+    var DATA_SRC = 'https://docs.google.com/spreadsheets/d/15_-mHBHxUHPoYsdLzYqfsqkHJoQr6z2FvC2Brj2yOtc/gviz/tq?tqx=out:json';
+
+    async function gupsLoadData() {
+        try {
+            var r = await fetch(DATA_SRC);
+            var t = await r.text();
+            var j = JSON.parse(t.substring(t.indexOf('{'), t.lastIndexOf('}') + 1));
+            gupsData = j.table.rows.filter(function(row) { return row.c && row.c[0]; }).map(function(row) {
+                return {
+                    id:     String(row.c[0].v).trim(),
+                    name:   row.c[1] ? row.c[1].v : '',
+                    unit:   row.c[2] ? row.c[2].v : '',
+                    task:   row.c[3] ? row.c[3].v : '',
+                    points: row.c[4] ? parseInt(row.c[4].v) : 0,
+                    phone:  row.c[5] ? row.c[5].v : ''
+                };
+            });
+        } catch(e) { console.error('GUPS: خطأ في تحميل البيانات', e); }
+    }
+
+    function gupsUpdateRank(pts) {
+        var rank = 'مبادر', color = '#000', percent = (pts / 100) * 100;
+        if (pts >= 100) { rank = 'كادر فاعل'; color = '#007a3d'; percent = 100; }
+        if (pts >= 300) { rank = 'كادر ذهبي'; color = '#d4af37'; }
+        document.getElementById('gupsRankTitle').innerText = 'رتبة الكادر: ' + rank;
+        document.getElementById('gupsPointsCount').innerText = pts + ' نقطة';
+        document.getElementById('gupsRankBar').style.width = Math.min(percent, 100) + '%';
+        document.getElementById('gupsRankStripe').style.background = color;
+    }
+
+    window.gupsFetchAndShow = async function() {
+        if (gupsData.length === 0) await gupsLoadData();
+        var idInput = document.getElementById('gupsSearchId').value.trim();
+        var errorMsg = document.getElementById('gupsErrorMsg');
+        gupsStudent = gupsData.find(function(s) { return s.id === idInput; });
+        if (gupsStudent) {
+            document.getElementById('gupsUserNameHello').innerText = gupsStudent.name;
+            document.getElementById('val-n').innerText = gupsStudent.name;
+            document.getElementById('val-i').innerText = gupsStudent.id;
+            document.getElementById('val-u').innerText = gupsStudent.unit;
+            document.getElementById('val-t').innerText = gupsStudent.task;
+            document.getElementById('val-p').innerText = gupsStudent.phone;
+            document.getElementById('docDate').innerText = new Date().toLocaleDateString('ar-DZ', { year:'numeric', month:'long', day:'numeric' });
+            gupsUpdateRank(gupsStudent.points || 0);
+            document.getElementById('gupsLoginBox').classList.add('gups-hidden');
+            document.getElementById('gupsWelcomePage').classList.add('gups-show');
+            errorMsg.style.display = 'none';
+        } else {
+            errorMsg.innerText = '❌ الرقم التعريفي غير مسجل بالسجلات';
+            errorMsg.style.display = 'block';
+        }
+    };
+
+    window.gupsGoToDashboard = function() {
+        document.getElementById('gupsWelcomePage').classList.remove('gups-show');
+        document.getElementById('gupsDashboardSection').classList.add('gups-show');
+        document.getElementById('gupsOutputArea').classList.add('gups-show');
+        gupsShowContent('card');
+    };
+
+    window.gupsShowContent = function(type) {
+        var cardContainer = document.getElementById('gupsIdCardContainer');
+        var docContainer  = document.getElementById('gupsDocumentContainer');
+        if (type === 'card') {
+            cardContainer.style.display = 'block';
+            docContainer.style.display  = 'none';
+        } else {
+            var docs = {
+                doc1: ['شهادة انتساب رسمية',
+                    'يشهد الاتحاد العام لطلبة فلسطين - فرع الجزائر، بأن الزميل(ة) <strong>' + gupsStudent.name + '</strong>، المقيد بالسجلات الإدارية تحت الرقم <strong>' + gupsStudent.id + '</strong>، هو عضو منتسب رسمياً ضمن صفوف الاتحاد للعام الدراسي 2025/2026 ضمن وحدة ولاية <strong>' + gupsStudent.unit + '</strong>، وبناءً عليه مُنح هذه الشهادة لإثبات الصفة النقابية.'],
+                doc2: ['إفادة إثبات مهام نقابية',
+                    'يصادق الاتحاد العام لطلبة فلسطين بالجزائر بأن الزميل(ة) <strong>' + gupsStudent.name + '</strong> يشغل منصب <strong>(' + gupsStudent.task + ')</strong>، وهو مكلف بممارسة كافة الصلاحيات والمسؤوليات النقابية الموكلة إليه لتمثيل الطلبة وفق النظام الأساسي للاتحاد.'],
+                doc3: ['شهادة براءة ذمة إدارية',
+                    'تفيد الهيئة الإدارية للاتحاد العام لطلبة فلسطين - فرع الجزائر، بأن الزميل(ة) <strong>' + gupsStudent.name + '</strong> قد أتم كافة الالتزامات الإدارية والمالية تجاه الاتحاد، وليس لديه أي متعلقات أو عهدة عالقة حتى تاريخ صدور هذه الشهادة.'],
+                doc4: ['شهادة مشاركة وتقدير',
+                    'يتقدم الاتحاد العام لطلبة فلسطين بخالص الشكر والتقدير للزميل(ة) <strong>' + gupsStudent.name + '</strong>، وذلك لمشاركته الفعالة وجهوده الملموسة في إنجاح النشاطات الوطنية والدورات التكوينية التي نظمها فرع الجزائر خلال الموسم الدراسي الجاري.'],
+                doc5: ['إفادة عمل تطوعي',
+                    'يشهد فرع الجزائر بأن الزميل(ة) <strong>' + gupsStudent.name + '</strong> قد ساهم بجهود تطوعية متميزة في خدمة الطلبة الفلسطينيين بالجزائر، وقد أظهر خلال فترة تطوعه روحاً وطنية عالية وانضباطاً في العمل الميداني.'],
+                doc6: ['رسالة توصية رسمية',
+                    'بناءً على السيرة النقابية المشرفة للزميل(ة) <strong>' + gupsStudent.name + '</strong> والتزامه بالمهام الموكلة إليه، فإننا نوصي به ككادر متميز يتمتع بروح المسؤولية والكفاءة في العمل الجماعي، ونشجع كافة الجهات المعنية على التعاون معه.'],
+                doc7: ['تصريح فعاليات ومهمة',
+                    'يمنح هذا التصريح للزميل(ة) <strong>' + gupsStudent.name + '</strong> بصفته كادراً رسمياً في الاتحاد، لتسهيل حضوره وتمثيله للاتحاد في الفعاليات الوطنية والمحلية المقامة في ولاية <strong>' + gupsStudent.unit + '</strong>، مع الرجاء من السلطات المعنية تقديم التسهيلات اللازمة.']
+            };
+            var entry = docs[type] || ['', ''];
+            document.getElementById('docTitle').innerText  = entry[0];
+            document.getElementById('docBody').innerHTML   = entry[1];
+            cardContainer.style.display = 'none';
+            docContainer.style.display  = 'block';
+        }
+        document.getElementById('gups-portal-container').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.gupsDownloadCard = function() {
+        html2canvas(document.getElementById('captureArea'), { scale: 3, useCORS: true, backgroundColor: '#ffffff' })
+            .then(function(canvas) {
+                var link = document.createElement('a');
+                link.download = 'GUPS_ID_Card_' + gupsStudent.id + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+    };
+
+    window.gupsDownloadDoc = function() {
+        html2canvas(document.getElementById('captureDoc'), { scale: 3, useCORS: true, backgroundColor: '#ffffff' })
+            .then(function(canvas) {
+                var link = document.createElement('a');
+                link.download = 'GUPS_Document_' + gupsStudent.id + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+    };
+
+    gupsLoadData();
+})();
+</script>
